@@ -131,10 +131,10 @@ All data lagras endast lokalt i denna webbläsare (localStorage). Spara regelbun
 <script type="application/json" id="app-seed"></script>
 <script>
 "use strict";
-/* Versionsnummer – sitter även i FILNAMNET (va-simulering-v1.4.html). Bumpa BÅDA vid varje ny version
-   (nästa: va-simulering-v1.5.html + APP_VERSION = "v1.5") så får varje version en unik URL och
+/* Versionsnummer – sitter även i FILNAMNET (va-simulering-v1.5.html). Bumpa BÅDA vid varje ny version
+   (nästa: va-simulering-v1.6.html + APP_VERSION = "v1.6") så får varje version en unik URL och
    Chrome kan inte cacha en gammal fil. Sparade HTML-filer får alltid unika namn med klockslag. */
-const APP_VERSION = "v1.4";
+const APP_VERSION = "v1.5";
 /* ============================ SCENARIER ============================ */
 const GRAD_NAMN = ["1 · Lindrig","2 · Måttlig","3 · Allvarlig","4 · Svår","5 · Katastrofal"];
 
@@ -465,9 +465,16 @@ function aktivScenario(){ return SCENARIOS.find(s=>s.id===db.aktiv) || SCENARIOS
 function grad(s){ const g = db.sim[s.id] && db.sim[s.id].grad; return (g>=1&&g<=5)?g:3; }
 function anslutna(){ return Math.round(db.fakta.befolkning * db.fakta.andelAnslutna/100); }
 function berakna(s, gOverride){
+  const a = anslutna();
+  if(gOverride===undefined || gOverride===null){
+    const p = db.sim[s.id] && db.sim[s.id].params;
+    if(p){
+      return {prod:+p.prod, aff:+p.aff, liter:+p.liter, dagar:+p.dagar, kost:+p.kost,
+              utan:Math.round(a*(+p.aff)), a, extra:String(p.extra), extraLabel:s.extra.label};
+    }
+  }
   const gg = (gOverride>=1 && gOverride<=5) ? gOverride : grad(s);
   const g = gg-1;
-  const a = anslutna();
   return {prod:s.prod[g], aff:s.aff[g], liter:s.liter[g], dagar:s.dagar[g], kost:s.kost[g],
           utan:Math.round(a*s.aff[g]), a, extra:s.extra.values[g], extraLabel:s.extra.label};
 }
@@ -563,7 +570,7 @@ function mixHtml(s, mix){
 }
 function sattGrad(id, v){
   v = Math.max(1, Math.min(5, parseInt(v,10)||3));
-  db.sim[id] = {grad:v}; save();
+  db.sim[id] = {grad:v, params:null}; save();
   if(id===db.aktiv) renderSim();
   if(nu==="jamfor") renderJamfor();
 }
@@ -606,9 +613,10 @@ function renderSim(){
     </div>
     <p style="margin:4px 0"><b>Scenario:</b> ${esc(s.kort)}</p>
     <p style="color:var(--muted);font-size:.92em">${esc(s.beskr)}</p>
-    <label for="grad">2 · Allvarlighetsgrad: <b>${GRAD_NAMN[g-1]}</b></label>
+    <label for="grad">2 · Allvarlighetsgrad (snabbval – fyller i parametrarna nedan): <b>${GRAD_NAMN[g-1]}</b></label>
     <input type="range" id="grad" min="1" max="5" step="1" value="${g}" oninput="sattGrad('${s.id}', this.value)">
     <div class="grad-lbl"><span>1 · Lindrig</span><span>2 · Måttlig</span><span>3 · Allvarlig</span><span>4 · Svår</span><span>5 · Katastrofal</span></div>
+    ${paramsHtml(s, b)}
   </div>
 
   <div class="card">
@@ -691,7 +699,7 @@ function sammanstallningText(s, b, g){
   const mix = losningsMix(s, null, db.fokus[s.id]||"mix");
   const lines = [
     "ÖVNINGSSAMMANSTÄLLNING – VA-simulering, " + db.meta.kommun + " (" + APP_VERSION + "),",
-    "Scenario: " + s.ikon + " " + s.namn + " – allvarlighetsgrad " + g + "/5 (" + GRAD_NAMN[g-1] + ")",
+    "Scenario: " + s.ikon + " " + s.namn + " – allvarlighetsgrad " + g + "/5 (" + GRAD_NAMN[g-1] + ")" + ((db.sim[s.id]&&db.sim[s.id].params) ? " – EGNA PARAMETRAR: prod " + db.sim[s.id].params.prod + " %, varaktighet " + db.sim[s.id].params.dagar + " dygn, " + db.sim[s.id].params.liter + " L/p/d, andel utan " + Math.round(100*db.sim[s.id].params.aff) + " %, kostnad " + db.sim[s.id].params.kost + " Mkr" : ""),
     "",
     "BERÄKNAT UTFALL:",
     "- Dricksvattenproduktion: " + b.prod + " % av normal kapacitet (8 vattenverk, alla grundvatten)",
@@ -894,6 +902,41 @@ function laggOvning(){
 }
 function taBortOvning(i){ (db.ovningar||[]).splice(i,1); save(); renderOvningar(); }
 
+/* ============================ Egna parametrar ============================ */
+function sattParam(sid, key, val){
+  const s = SCENARIOS.find(x=>x.id===sid);
+  if(!s) return;
+  const g = grad(s)-1;
+  const cur = (db.sim[sid] && db.sim[sid].params) || {prod:s.prod[g], aff:s.aff[g], liter:s.liter[g], dagar:s.dagar[g], kost:s.kost[g], extra:s.extra.values[g]};
+  if(key==="extra"){ cur.extra = String(val); }
+  else {
+    let v = parseFloat(val);
+    if(isNaN(v)) v = 0;
+    if(key==="prod") v = Math.max(0, Math.min(100, v));
+    if(key==="aff") v = Math.max(0, Math.min(1, v/100));
+    if(key==="liter") v = Math.max(0, v);
+    if(key==="dagar") v = Math.max(1, Math.round(v));
+    if(key==="kost") v = Math.max(0, v);
+    cur[key] = v;
+  }
+  db.sim[sid] = {grad: grad(s), params: cur};
+  save(); renderSim();
+}
+function paramsHtml(s, b){
+  const f = (key,lbl,enh,val,step)=>'<div><label>'+lbl+'</label><div class="row-flex"><input type="number" value="'+val+'" step="'+(step||"any")+'" style="max-width:140px" onchange="sattParam(\''+s.id+'\',\''+key+'\',this.value)"><span style="color:var(--muted);font-size:.85em">'+enh+'</span></div></div>';
+  const has = !!(db.sim[s.id] && db.sim[s.id].params);
+  return `<h3 style="margin-bottom:4px">Parametrar – ändra själv ${has?'<span class="chip warn">eget scenario satt</span>':""}</h3>
+  <p class="hint" style="margin-bottom:8px">Reglaget ovan fyller i förifyllda värden per allvarlighetsgrad. Ändrar du en ruta själv sparas ditt eget scenario – flytta reglaget igen för att återgå till gradens värden. Påverkade områden/konsekvenser följer fortfarande reglaget.</p>
+  <div class="grid two">
+    ${f("prod","Dricksvattenproduktion","% av normal kapacitet (0–100)", b.prod)}
+    ${f("dagar","Varaktighet","dygn (min 1)", b.dagar)}
+    ${f("liter","Vatten per person","L/person/dygn", b.liter)}
+    ${f("aff","Andel utan vatten","% av anslutna (0–100)", Math.round(100*b.aff))}
+    ${f("kost","Uppskattad kostnad","Mkr", b.kost)}
+    <div><label>${esc(s.extra.label)} (scenario-specifikt, t.ex. reservkraftstimmar)</label><div class="row-flex"><input type="text" value="${esc(b.extra)}" style="max-width:200px" onchange="sattParam('${s.id}','extra',this.value)"></div></div>
+  </div>`;
+}
+
 /* ============================ Tidslinje-uppspelning ============================ */
 function spelaUpp(){
   stoppaSpel();
@@ -1080,6 +1123,7 @@ function renderOm(){
       <li>Välj ett scenario i <b>Simulering</b> – t.ex. ”Extremt snöfall &amp; storm” eller ”Cyberattack mot styrsystem”.</li>
       <li>Ställ in <b>allvarlighetsgrad 1–5</b> och se direkt beräknat utfall: produktion %, personer utan vatten, liter per person och dygn, varaktighet, kostnad och påverkade orter.</li>
       <li>Spela upp <b>tidslinjen</b> dag för dag – bra underlag för att öva beslut och kommunikation.</li>
+      <li>Ställ in <b>allvarlighetsgrad 1–5</b> med reglaget – eller ändra <b>parametrarna själv</b> (produktion %, varaktighet, L/p/d, andel utan vatten %, kostnad, scenario-specifikt värde som reservkraftstimmar). Reglaget återställer till gradens värden.</li>
       <li>Gå till <b>Jämförelse</b> för att se alla tio scenarier sida vid sida.</li>
       <li>Under <b>Samhällen</b> anger du förutsättningar per samhälle (invånare, vattenverk, reservoar/vattentorn, reservkraft + bränsletank ”el-tank”). I Simulering visas då påverkan per samhälle i kort <b>3c</b>.</li>
       <li>Fliken <b>Övningar</b> samlar Livsmedelsverkets publicerade övningsmaterial (digital övningsbank, handbokens scenariobank, modul 7, övningskortlek m.fl.), kopplar deras scenarier till våra tio – och har en lokal övningslogg.</li>

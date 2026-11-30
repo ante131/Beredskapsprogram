@@ -131,10 +131,10 @@ All data lagras endast lokalt i denna webbläsare (localStorage). Spara regelbun
 <script type="application/json" id="app-seed"></script>
 <script>
 "use strict";
-/* Versionsnummer – sitter även i FILNAMNET (va-simulering-v1.5.html). Bumpa BÅDA vid varje ny version
-   (nästa: va-simulering-v1.6.html + APP_VERSION = "v1.6") så får varje version en unik URL och
+/* Versionsnummer – sitter även i FILNAMNET (va-simulering-v1.6.html). Bumpa BÅDA vid varje ny version
+   (nästa: va-simulering-v1.7.html + APP_VERSION = "v1.7") så får varje version en unik URL och
    Chrome kan inte cacha en gammal fil. Sparade HTML-filer får alltid unika namn med klockslag. */
-const APP_VERSION = "v1.5";
+const APP_VERSION = "v1.6";
 /* ============================ SCENARIER ============================ */
 const GRAD_NAMN = ["1 · Lindrig","2 · Måttlig","3 · Allvarlig","4 · Svår","5 · Katastrofal"];
 
@@ -413,7 +413,7 @@ let spelar = null;
 function blank(){
   return {fakta:{befolkning:9061, andelAnslutna:75, normalForbrukning:160, nodMin:3, nodMax:5,
                  antalVerk:8, antalARV:4, avloppM3:6000, avloppAbonnenter:2800},
-          sim:{}, atgard:{}, fokus:{}, egna:{}, orter:ORTER_DEF.map(o=>Object.assign({},o)), ovningar:[], aktiv:SCENARIOS[0].id,
+          sim:{}, atgard:{}, fokus:{}, egna:{}, orter:ORTER_DEF.map(o=>Object.assign({},o)), ovningar:[], ui:{}, aktiv:SCENARIOS[0].id,
           meta:{kommun:"Uppvidinge kommun", uppdaterad:"", version:APP_VERSION}};
 }
 function migrate(d){
@@ -433,6 +433,7 @@ function migrate(d){
   if(typeof d.egna!=="object"||!d.egna) d.egna = {};
   if(!Array.isArray(d.orter)) d.orter = ORTER_DEF.map(o=>Object.assign({},o));
   if(!Array.isArray(d.ovningar)) d.ovningar = [];
+  if(typeof d.ui!=="object"||!d.ui) d.ui = {};
   else d.orter = ORTER_DEF.map(def=>Object.assign({}, def, d.orter.find(x=>x.id===def.id)||{}));
   if(!SCENARIOS.some(s=>s.id===d.aktiv)) d.aktiv = b.aktiv;
   return d;
@@ -753,6 +754,15 @@ function kopieraSammanstallning(){
 }
 
 /* ============================ Fokus: enskild lösning / egna lösningar ============================ */
+function sattUi(view, val){ db.ui[view] = val; save(); if(view==="jamfor") renderJamfor(); else renderAtgard(); }
+function uiSelect(view, label){
+  const cur = (db.ui && db.ui[view]) || "alla";
+  return `<div class="no-print" style="margin-bottom:10px"><label>${label}</label>
+  <select style="max-width:460px" onchange="sattUi('${view}', this.value)">
+    <option value="alla"${cur==="alla"?" selected":""}>Alla scenarier</option>
+    ${SCENARIOS.map(s=>`<option value="${s.id}"${cur===s.id?" selected":""}>${s.ikon} ${esc(s.namn)}</option>`).join("")}
+  </select></div>`;
+}
 function sattFokus(sid, v){ db.fokus[sid] = v; save(); renderSim(); }
 function fokusLabel(s){
   const fk = db.fokus[s.id] || "mix";
@@ -959,10 +969,13 @@ function visaAlla(){ document.querySelectorAll("#tidslinje li").forEach(li=>li.c
 /* ============================ Jämförelse ============================ */
 function renderJamfor(){
   const a = anslutna();
+  const val = (db.ui && db.ui.jamfor) || "alla";
+  const list = val==="alla" ? SCENARIOS : SCENARIOS.filter(s=>s.id===val);
   el("view-jamfor").innerHTML = `
   <h2>Jämför alla scenarier</h2>
+  ${uiSelect("jamfor","Visa i jämförelsen:")}
   <p class="hint">Samma allvarlighetsgrad som i simuleringen – ändra per scenario. Gröna staplar = produktion kvar, röda = personer utan kommunalt vatten (andel av ${fmt(a)} anslutna).</p>
-  ${SCENARIOS.map(s=>{
+  ${list.map(s=>{
     const g = grad(s), b = berakna(s);
     return `<div class="card">
       <div class="row-flex">
@@ -995,11 +1008,14 @@ function kryssa(sid, fas, i, v){
   if(nu==="simulera") renderSim();
 }
 function renderAtgard(){
+  const val = (db.ui && db.ui.atgard) || "alla";
+  const list = val==="alla" ? SCENARIOS : SCENARIOS.filter(s=>s.id===val);
   let tot=0, poang=0, maxPoang=0;
   SCENARIOS.forEach(s=>{ const k = atgardKlara(s); tot+=k.tot; poang+=k.poang; maxPoang+=k.maxPoang; });
   const pct = maxPoang? Math.round(100*poang/maxPoang):0;
   el("view-atgard").innerHTML = `
   <h2>Rekommenderade lösningar – åtgärdslista</h2>
+  ${uiSelect("atgard","Visa lösningar för:")}
   <p class="hint">Sätt <b>intensitet 0–3</b> per lösning (0 = ej vald, 1 = låg, 2 = medel, 3 = hög/genomförd). Sparas lokalt. I fliken Simulering visas då <b>förväntat resultat</b> av hela lösningsmixen (utan/med åtgärder), och varje lösning visar sitt eget bidrag. Använd t.ex. i övningar eller som underlag till händelseplanerna i index.html.</p>
   <div class="card">
     <div class="row-flex" style="justify-content:space-between">
@@ -1008,7 +1024,7 @@ function renderAtgard(){
     </div>
     <div class="progress"><i style="width:${pct}%"></i></div>
   </div>
-  ${SCENARIOS.map(s=>{
+  ${list.map(s=>{
     const a = db.atgard[s.id] || {};
     const k = atgardKlara(s);
     const pctS = k.maxPoang? Math.round(100*k.poang/k.maxPoang):0;
@@ -1124,7 +1140,7 @@ function renderOm(){
       <li>Ställ in <b>allvarlighetsgrad 1–5</b> och se direkt beräknat utfall: produktion %, personer utan vatten, liter per person och dygn, varaktighet, kostnad och påverkade orter.</li>
       <li>Spela upp <b>tidslinjen</b> dag för dag – bra underlag för att öva beslut och kommunikation.</li>
       <li>Ställ in <b>allvarlighetsgrad 1–5</b> med reglaget – eller ändra <b>parametrarna själv</b> (produktion %, varaktighet, L/p/d, andel utan vatten %, kostnad, scenario-specifikt värde som reservkraftstimmar). Reglaget återställer till gradens värden.</li>
-      <li>Gå till <b>Jämförelse</b> för att se alla tio scenarier sida vid sida.</li>
+      <li>Gå till <b>Jämförelse</b> för att se alla tio scenarier sida vid sida – eller välj <b>ett scenario i taget</b> i dropdownen (samma i <b>Rekommenderade lösningar</b>).</li>
       <li>Under <b>Samhällen</b> anger du förutsättningar per samhälle (invånare, vattenverk, reservoar/vattentorn, reservkraft + bränsletank ”el-tank”). I Simulering visas då påverkan per samhälle i kort <b>3c</b>.</li>
       <li>Fliken <b>Övningar</b> samlar Livsmedelsverkets publicerade övningsmaterial (digital övningsbank, handbokens scenariobank, modul 7, övningskortlek m.fl.), kopplar deras scenarier till våra tio – och har en lokal övningslogg.</li>
       <li>I <b>Rekommenderade lösningar</b> sätter du intensitet 0–3 per lösning – och kan även <b>ange egna lösningar</b>.</li>

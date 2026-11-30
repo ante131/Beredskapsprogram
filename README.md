@@ -23,9 +23,9 @@ Underlaget bygger på dokumentet *Mall och checklista – VA‑beredskapsplan f�
 - **Spara som HTML‑fil** – laddar ner appen med all data inbakad i en enda fil; öppnas var som helst, helt offline. Bästa sättet att spara och bevara sitt arbete.
 - **Export/import (JSON)** – extra säkerhetskopior och delning.
 
-## VA‑simulering (`va-simulering-v1.7.html`)
+## VA‑simulering (`va-simulering-v1.8.html`)
 
-Kompletterande offline‑app i en enda HTML‑fil: **scenariosimulering för VA i Uppvidinge kommun**. Öppna `va-simulering-v1.7.html` i valfri webbläsare – samma arbetssätt som `index.html` (localStorage, "Spara som HTML‑fil", JSON‑export/import).
+Kompletterande offline‑app i en enda HTML‑fil: **scenariosimulering för VA i Uppvidinge kommun**. Öppna `va-simulering-v1.8.html` i valfri webbläsare – samma arbetssätt som `index.html` (localStorage, "Spara som HTML‑fil", JSON‑export/import).
 
 - **Tio scenarier** som kan drabba VA: extremt snöfall & storm (samhällen utan vatten), cyberattack mot styrsystem (produktion ner till 50 %), förorening av vattentäkt / PFAS över gränsvärde (Åseda 6,3 ng/L, Lenhovda 8,8 ng/L mot 4 ng/L från 2026), torka & lågt grundvatten, stort regionalt elavbrott, skyfall & översvämning (bräddning), stort ledningsbrott, haveri på reningsverk/pumpstation, kemikaliebrist och personalbortfall.
 - **Parametrarna går att ändra själv**: reglaget för allvarlighetsgrad är ett snabbval som fyller i förinställda värden – sedan kan du redigera **produktion %, varaktighet (dygn), L/p/d, andel utan vatten %, kostnad (Mkr)** och scenario-specifika värden (t.ex. **reservkraftstimmar**) direkt. Reglaget återställer till gradens värden.
@@ -39,9 +39,10 @@ Kompletterande offline‑app i en enda HTML‑fil: **scenariosimulering för VA 
 - **Kommunfakta Uppvidinge** – redigerbara grundvärden (9 061 invånare, 75 % i tätorter, 8 vattenverk – alla grundvatten, 4 reningsverk + 5 biologiska dammar, >6 000 m³ avlopp/dygn) samt anläggningsregister och källor.
 - **Övningssammanställning** – skriv ut eller kopiera sammanställning av valt scenario + kryssade åtgärder.
 - **Nyheter i v1.7:** status (ej påbörjad/planerad/pågående/klar) i stället för poängsystem på lösningar; i Rekommenderade lösningar visas bara knappar per scenario tills du klickar; tio LVA-övningar återskapade i appen.
+- **Nyheter i v1.8 (buggfix):** v1.7 kunde visa en helt tom sida för den som hade sparad data frå tidigare version – status-konstanter lästes innan de initierats vid inläsning. Fixad; inläsningen är dessutom skyddad så ett oväntat fel aldrig gör sidan tom.
 
 Siffrorna är uppskattningar för övning – inte prognoser; verktyget ersätter inte RSA eller händelseplanerna.
-- **Version i filnamnet:** filen heter `va-simulering-v1.7.html` – vid varje ny version byter du namn (t.ex. `va-simulering-v1.8.html`) och bumpar `APP_VERSION` i filen samtidigt, så får varje version en unik URL och Chrome-cache inte strular.
+- **Version i filnamnet:** filen heter `va-simulering-v1.8.html` – vid varje ny version byter du namn (t.ex. `va-simulering-v1.9.html`) och bumpar `APP_VERSION` i filen samtidigt, så får varje version en unik URL och Chrome-cache inte strular.
 
 ## Viktigt om data
 

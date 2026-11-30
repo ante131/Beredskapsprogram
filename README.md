@@ -23,9 +23,9 @@ Underlaget bygger på dokumentet *Mall och checklista – VA‑beredskapsplan f�
 - **Spara som HTML‑fil** – laddar ner appen med all data inbakad i en enda fil; öppnas var som helst, helt offline. Bästa sättet att spara och bevara sitt arbete.
 - **Export/import (JSON)** – extra säkerhetskopior och delning.
 
-## VA‑simulering (`va-simulering-v1.6.html`)
+## VA‑simulering (`va-simulering-v1.7.html`)
 
-Kompletterande offline‑app i en enda HTML‑fil: **scenariosimulering för VA i Uppvidinge kommun**. Öppna `va-simulering-v1.6.html` i valfri webbläsare – samma arbetssätt som `index.html` (localStorage, "Spara som HTML‑fil", JSON‑export/import).
+Kompletterande offline‑app i en enda HTML‑fil: **scenariosimulering för VA i Uppvidinge kommun**. Öppna `va-simulering-v1.7.html` i valfri webbläsare – samma arbetssätt som `index.html` (localStorage, "Spara som HTML‑fil", JSON‑export/import).
 
 - **Tio scenarier** som kan drabba VA: extremt snöfall & storm (samhällen utan vatten), cyberattack mot styrsystem (produktion ner till 50 %), förorening av vattentäkt / PFAS över gränsvärde (Åseda 6,3 ng/L, Lenhovda 8,8 ng/L mot 4 ng/L från 2026), torka & lågt grundvatten, stort regionalt elavbrott, skyfall & översvämning (bräddning), stort ledningsbrott, haveri på reningsverk/pumpstation, kemikaliebrist och personalbortfall.
 - **Parametrarna går att ändra själv**: reglaget för allvarlighetsgrad är ett snabbval som fyller i förinställda värden – sedan kan du redigera **produktion %, varaktighet (dygn), L/p/d, andel utan vatten %, kostnad (Mkr)** och scenario-specifika värden (t.ex. **reservkraftstimmar**) direkt. Reglaget återställer till gradens värden.
@@ -33,14 +33,15 @@ Kompletterande offline‑app i en enda HTML‑fil: **scenariosimulering för VA 
 - **Tidslinje** – händelseförlopp dag för dag, kan spelas upp stegvis (bra i övningar).
 - **En i taget**: i **Jämförelse** och **Rekommenderade lösningar** väljer du i en dropdown om du vill se alla scenarier eller bara ett i taget.
 - **Jämförelse** – alla scenarier sida vid sida med staplar.
-- **Rekommenderade lösningar** – per scenario: förebyggande, akut och återställning, med **intensitet 0–3 per lösning** som sparas lokalt; du kan även **ange egna lösningar**. I Simulering väljer du en enskild lösning (eller hela mixen) och får en **tabell med förväntat resultat per krisintensitet 1–5** (”utan åtgärd → med lösning”: produktion, personer utan vatten, L/p/d, varaktighet, kostnad).
+- **Rekommenderade lösningar** – per scenario: förebyggande, akut och återställning, med **status per lösning** (ej påbörjad / planerad / pågående / klar – sparas lokalt; ”klar” = full effekt, ”pågående” = 2/3, ”planerad” = 1/3). Du kan även **ange egna lösningar**. I fliken visas **en knapp per scenario** – inget visas innan du klickar. I Simulering väljer du en enskild lösning (eller hela mixen) och får en **tabell med förväntat resultat per krisintensitet 1–5** (”utan åtgärd → med lösning”: produktion, personer utan vatten, L/p/d, varaktighet, kostnad).
 - **Samhällen** – ange förutsättningar per samhälle i Uppvidinge (Åseda, Lenhovda, Norrhult‑Klavreström, Alstermo, Älghult, Fröseke m.fl. + landsbygden): invånare, vattenverk, **reservoar- och vattentornsvolym (m³), reservkraft med bränsletank (”el-tank”, L) och generatorförbrukning**. I Simulering visas då **påverkan per samhälle** i kort 3c (buffertid i timmar utan produktion, personer utan vatten utan/med lösning).
-- **Övningar (Livsmedelsverket)** – länkar till deras publicerade övningsmaterial om VA/dricksvatten: digital övningsbank (”Testa din beredskap”, livsmedelsverket.se/ova), Handbok i krisberedskap och civilt försvar inom dricksvatten 2024 med **Bilaga 2 scenariobank**, Modul 7 (utbildning & övning), övningskortlek (PDF), webbinarier. Dessutom koppling från deras scenarier till våra tio + en lokal **övvningslogg** (datum, namn, scenario, deltagare, lärdomar).
+- **Övningar (Livsmedelsverket)** – länkar till deras publicerade övningsmaterial om VA/dricksvatten: digital övningsbank (”Testa din beredskap”, livsmedelsverket.se/ova), Handbok i krisberedskap och civilt försvar inom dricksvatten 2024 med **Bilaga 2 scenariobank**, Modul 7 (utbildning & övning), övningskortlek (PDF), webbinarier. Dessutom **tio övningsscenarier återskapade i appen** (sammanfattade från Handbok 2024 Bilaga 2 scenariobank + övningsbanken; var och en kan köras direkt i simuleringen via ”▶ Kör i simuleringen”), samt koppling från deras scenarier till våra tio + en lokal **övningslogg** (datum, namn, scenario, deltagare, lärdomar).
 - **Kommunfakta Uppvidinge** – redigerbara grundvärden (9 061 invånare, 75 % i tätorter, 8 vattenverk – alla grundvatten, 4 reningsverk + 5 biologiska dammar, >6 000 m³ avlopp/dygn) samt anläggningsregister och källor.
 - **Övningssammanställning** – skriv ut eller kopiera sammanställning av valt scenario + kryssade åtgärder.
+- **Nyheter i v1.7:** status (ej påbörjad/planerad/pågående/klar) i stället för poängsystem på lösningar; i Rekommenderade lösningar visas bara knappar per scenario tills du klickar; tio LVA-övningar återskapade i appen.
 
 Siffrorna är uppskattningar för övning – inte prognoser; verktyget ersätter inte RSA eller händelseplanerna.
-- **Version i filnamnet:** filen heter `va-simulering-v1.6.html` – vid varje ny version byter du namn (t.ex. `va-simulering-v1.7.html`) och bumpar `APP_VERSION` i filen samtidigt, så får varje version en unik URL och Chrome-cache inte strular.
+- **Version i filnamnet:** filen heter `va-simulering-v1.7.html` – vid varje ny version byter du namn (t.ex. `va-simulering-v1.8.html`) och bumpar `APP_VERSION` i filen samtidigt, så får varje version en unik URL och Chrome-cache inte strular.
 
 ## Viktigt om data
 
